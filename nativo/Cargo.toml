@@ -1,0 +1,20 @@
+[package]
+name = "cota-quicklook"
+description = "Motor de Cota PDF como DLL para el complemento de QuickLook."
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[lib]
+name = "cota_quicklook"
+crate-type = ["cdylib"]
+
+[dependencies]
+motor = { git = "https://github.com/robexe7/cotapdf", rev = "965179d74ab98871864289fdde3dfa1af5cf00d9" }
+
+# panic = "unwind" (el de siempre) es imprescindible: un fallo del motor se
+# captura aquí y no debe tumbar QuickLook.
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
