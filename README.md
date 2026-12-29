@@ -22,13 +22,14 @@ To remove it, quit QuickLook and delete the `QuickLook.Plugin.CotaPdf` folder fr
 | | |
 |---|---|
 | Wheel | Zooms. With several pages, the button above the thumbnails chooses between **Zoom** and **Pages** (scrolling); Ctrl does the opposite and Shift moves sideways. The choice is remembered |
+| Drag over text | Selects it (elsewhere it pans). Double click selects a word, triple click a line; Ctrl+A everything; Ctrl+C or the right button copies. Scanned pages have no text |
 | Click a thumbnail | Goes to that page |
 | Drag | Moves the page |
 | Double click | Fits the whole page / the width |
 | PgUp, PgDn, Home, End, +, -, 0 | When the window is active (after clicking on it) |
 
 Password-protected PDFs ask for the password. If the engine cannot open a file, QuickLook's own PDF viewer is used.
-It is a viewer only: no text selection or search. The interface is in English and Spanish.
+It is a viewer only: there is no search. The interface is in English and Spanish.
 
 ## Build
 

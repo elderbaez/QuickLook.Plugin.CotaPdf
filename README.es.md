@@ -14,6 +14,7 @@ Descargar `QuickLook.Plugin.CotaPdf.qlplugin` de [Releases](https://github.com/e
 | | |
 |---|---|
 | Rueda | Amplía. Con varias hojas, el botón de encima de las miniaturas elige entre **Zoom** y **Hojas** (recorrerlas); Ctrl hace lo contrario de lo elegido y Mayús mueve a los lados. La elección se recuerda |
+| Arrastrar sobre texto | Lo selecciona (fuera del texto mueve la hoja). Doble clic, la palabra; triple, la línea; Ctrl+A, todo; Ctrl+C o el botón derecho copian. Las hojas escaneadas no tienen texto |
 | Clic en una miniatura | Va a esa hoja |
 | Arrastrar | Mueve la hoja |
 | Doble clic | Ajusta la hoja entera / al ancho |

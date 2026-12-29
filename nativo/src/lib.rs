@@ -191,3 +191,38 @@ pub unsafe extern "C" fn cota_pintar(
         1
     })
 }
+
+/// El texto de la hoja `n`, para seleccionar y copiar. Devuelve cuántas letras tiene y, si caben en
+/// `capacidad`, escribe de cada una su código y su línea en `letras` (2 por letra) y en `cajas`
+/// (6 por letra) su rectángulo x0, y0, x1, y1 y la dirección de escritura, en puntos desde la
+/// esquina de arriba a la izquierda de la hoja.
+///
+/// # Safety
+/// `d` viene de `cota_abrir`; `letras` tiene `2 * capacidad` u32 y `cajas` `6 * capacidad` f32.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn cota_texto(d: *const Doc, n: u32, letras: *mut u32, cajas: *mut f32, capacidad: u32) -> u32 {
+    seguro(0, || {
+        let d = unsafe { &*d };
+        let Ok(page) = d.doc.page(n as usize) else { return 0 };
+        let Ok(texto) = render::extract_text(&d.doc, &page) else { return 0 };
+        let total = texto.chars.len() as u32;
+        if total == 0 || total > capacidad {
+            return total;
+        }
+        let (m, _, _) = render::page_matrix(&page, 1.0);
+        let letras = unsafe { std::slice::from_raw_parts_mut(letras, total as usize * 2) };
+        let cajas = unsafe { std::slice::from_raw_parts_mut(cajas, total as usize * 6) };
+        for (i, c) in texto.chars.iter().enumerate() {
+            let q = c.quad.map(|p| m.apply_f32(p));
+            let (mut x0, mut y0, mut x1, mut y1) = (q[0].x, q[0].y, q[0].x, q[0].y);
+            for p in &q[1..] {
+                (x0, y0, x1, y1) = (x0.min(p.x), y0.min(p.y), x1.max(p.x), y1.max(p.y));
+            }
+            let (dx, dy) = (q[1].x - q[0].x, q[1].y - q[0].y);
+            letras[i * 2] = c.c as u32;
+            letras[i * 2 + 1] = c.line;
+            cajas[i * 6..i * 6 + 6].copy_from_slice(&[x0, y0, x1, y1, dx, dy]);
+        }
+        total
+    })
+}

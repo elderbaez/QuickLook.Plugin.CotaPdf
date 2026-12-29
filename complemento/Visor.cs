@@ -254,6 +254,14 @@ namespace QuickLook.Plugin.CotaPdf
         {
             base.OnPreviewKeyDown(e);
             e.Handled = true;
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && (e.Key == Key.C || e.Key == Key.Insert || e.Key == Key.A))
+            {
+                if (e.Key == Key.A)
+                    _lienzo.SeleccionarTodo();
+                else
+                    _lienzo.Copiar();
+                return;
+            }
             switch (e.Key)
             {
                 case Key.PageDown: _lienzo.IrA(_lienzo.Actual + 1); break;

@@ -11,7 +11,7 @@ using QuickLook.Common.Plugin;
 
 [assembly: AssemblyTitle("QuickLook.Plugin.CotaPdf")]
 [assembly: AssemblyDescription("Vista previa de PDF con el motor de Cota PDF")]
-[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.6.2")]
 
 namespace QuickLook.Plugin.CotaPdf

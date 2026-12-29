@@ -39,6 +39,9 @@ namespace QuickLook.Plugin.CotaPdf
         internal static extern uint cota_tam(IntPtr d, uint n, [Out] double[] tam);
 
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern uint cota_texto(IntPtr d, uint n, [Out] uint[] letras, [Out] float[] cajas, uint capacidad);
+
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
         internal static extern uint cota_pintar(IntPtr d, uint n, double zoom, uint x, uint y, uint w, uint h,
             [Out] byte[] destino, uint miniatura);
     }
@@ -129,6 +132,17 @@ namespace QuickLook.Plugin.CotaPdf
             if (Nativo.cota_tam(_d, (uint)n, t) == 0 || !(t[0] >= 1) || !(t[1] >= 1))
                 return new Size(595, 842);
             return new Size(t[0], t[1]);
+        }
+
+        /// <summary>Las letras de la hoja. Como el motor es recursivo, se llama desde un hilo de Hilo().</summary>
+        public TextoHoja Texto(int n)
+        {
+            uint total = Nativo.cota_texto(_d, (uint)n, null, null, 0);
+            if (total == 0 || total > 2000000)
+                return TextoHoja.Vacio;
+            var letras = new uint[total * 2];
+            var cajas = new float[total * 6];
+            return Nativo.cota_texto(_d, (uint)n, letras, cajas, total) == total ? new TextoHoja(letras, cajas) : TextoHoja.Vacio;
         }
 
         /// <summary>Pinta un trozo de la hoja (en píxeles, a z píxeles por punto); null si el motor falla.</summary>

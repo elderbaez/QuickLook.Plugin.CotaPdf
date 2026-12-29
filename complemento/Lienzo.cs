@@ -17,7 +17,7 @@ namespace QuickLook.Plugin.CotaPdf
     /// (la «base») y, si el zoom pide más píxeles de los razonables, otra solo de lo que se ve (el
     /// «detalle»). Mientras llega la nueva se estira la anterior: nunca se espera al motor.
     /// </summary>
-    internal sealed class Lienzo : FrameworkElement
+    internal sealed partial class Lienzo : FrameworkElement
     {
         private const double Borde = 8;
         private const double AnchoBarra = 20;
@@ -315,6 +315,9 @@ namespace QuickLook.Plugin.CotaPdf
                     double k = z / t.Z / d;
                     dc.DrawImage(t.Imagen, new Rect(e.X + t.X * k, e.Y + t.Y * k, t.W * k, t.H * k));
                 }
+                if (zb != 0)
+                    PedirTexto(n);
+                DibujarSeleccion(dc, n, e);
                 if (zb == 0 && _fallos.Contains(n))
                 {
 #pragma warning disable 618
@@ -457,9 +460,21 @@ namespace QuickLook.Plugin.CotaPdf
 
         protected override void OnMouseDown(MouseButtonEventArgs e)
         {
+            if (Preparado && e.ChangedButton == MouseButton.Right)
+            {
+                e.Handled = true;
+                MenuCopiar();
+                return;
+            }
             if (!Preparado || (e.ChangedButton != MouseButton.Left && e.ChangedButton != MouseButton.Middle))
                 return;
             e.Handled = true;
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                if (PulsarTexto(e))
+                    return;
+                QuitarSeleccion();
+            }
             if (e.ClickCount == 2)
             {
                 if (_ajuste == Ajuste.Hoja)
@@ -475,8 +490,18 @@ namespace QuickLook.Plugin.CotaPdf
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            if (_agarre == null)
+            if (_marcando)
+            {
+                ArrastrarSeleccion();
                 return;
+            }
+            if (_agarre == null)
+            {
+                int hoja;
+                if (Preparado)
+                    Cursor = LetraBajo(e.GetPosition(this), out hoja) >= 0 ? Cursors.IBeam : Cursors.Hand;
+                return;
+            }
             Point p = e.GetPosition(this);
             Point a = _agarre.Value;
             _agarre = p;
@@ -485,13 +510,14 @@ namespace QuickLook.Plugin.CotaPdf
 
         protected override void OnMouseUp(MouseButtonEventArgs e)
         {
-            if (_agarre != null)
+            if (_agarre != null || _marcando)
                 ReleaseMouseCapture();
         }
 
         protected override void OnLostMouseCapture(MouseEventArgs e)
         {
             _agarre = null;
+            SoltarSeleccion();
             Cursor = Cursors.Hand;
         }
     }
